@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blue Bulls Mobile · MVNO Workshop 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue: #5BA3D9;
+  --dark: #0D2B4E;
+  --mid: #1A4A7A;
+  --light: #EBF4FC;
+  --red: #C8102E;
+  --red-soft: #FCEAED;
+  --white: #ffffff;
+  --text: #1A1A2E;
+  --muted: #5A6A80;
+  --border: #D6E8F5;
+  --r: 12px;
+  --rl: 20px;
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+body { font-family:'DM Sans',sans-serif; color:var(--text); background:#f7fafd; line-height:1.6; overflow-x:hidden; }
+h1,h2,h3,h4 { font-family:'DM Serif Display',serif; line-height:1.2; }
+
+/* LOCK */
+#lock { position:fixed; inset:0; z-index:9999; background:linear-gradient(135deg,var(--dark) 0%,var(--mid) 60%,#0a1e38 100%); display:flex; align-items:center; justify-content:center; }
+.lcard { background:rgba(255,255,255,0.06); backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,0.12); border-radius:var(--rl); padding:48px 44px; width:420px; max-width:95vw; text-align:center; box-shadow:0 32px 80px rgba(0,0,0,0.4); }
+.llogo { width:96px; height:96px; object-fit:contain; margin:0 auto 18px; filter:drop-shadow(0 4px 20px rgba(91,163,217,0.4)); }
+.lbadge { display:inline-flex; align-items:center; gap:6px; background:rgba(91,163,217,0.15); border:1px solid rgba(91,163,217,0.3); border-radius:100px; padding:4px 14px; font-size:12px; color:var(--blue); margin-bottom:22px; letter-spacing:.05em; text-transform:uppercase; font-weight:600; }
+.lcard h2 { color:#fff; font-size:24px; margin-bottom:6px; }
+.lcard p { color:rgba(255,255,255,0.55); font-size:14px; margin-bottom:26px; font-family:'DM Sans',sans-serif; }
+.lfield { position:relative; margin-bottom:12px; }
+.lfield input { width:100%; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:10px; padding:13px 16px; color:#fff; font-size:15px; font-family:'DM Sans',sans-serif; outline:none; transition:border .2s; }
+.lfield input:focus { border-color:var(--blue); }
+.lfield input::placeholder { color:rgba(255,255,255,0.35); }
+.lbtn { width:100%; background:var(--red); border:none; border-radius:10px; padding:14px; color:#fff; font-size:15px; font-weight:600; font-family:'DM Sans',sans-serif; cursor:pointer; transition:all .2s; margin-top:8px; }
+.lbtn:hover { background:#a30d24; transform:translateY(-1px); box-shadow:0 6px 20px rgba(200,16,46,0.4); }
+#lerr { display:none; background:rgba(200,16,46,0.15); border:1px solid rgba(200,16,46,0.3); border-radius:8px; padding:10px 14px; color:#ff6b7a; font-size:13px; margin-top:10px; text-align:left; }
+.lfooter { color:rgba(255,255,255,0.25); font-size:12px; margin-top:24px; }
+
+/* NAV */
+#nav { display:none; position:fixed; top:0; left:0; right:0; z-index:100; background:rgba(255,255,255,0.96); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); padding:0 40px; height:64px; align-items:center; justify-content:space-between; box-shadow:0 2px 20px rgba(13,43,78,0.06); }
+.nbrand { display:flex; align-items:center; gap:10px; text-decoration:none; }
+.nlogo { width:38px; height:38px; object-fit:contain; }
+.npill { background:var(--red); color:#fff; font-size:12px; font-weight:700; padding:4px 12px; border-radius:100px; letter-spacing:.04em; }
+.nlinks { display:flex; gap:4px; list-style:none; }
+.nlinks a { color:var(--muted); font-size:13px; font-weight:500; padding:6px 11px; border-radius:8px; text-decoration:none; transition:all .2s; }
+.nlinks a:hover { color:var(--dark); background:var(--light); }
+.ncta { background:var(--red); color:#fff; border:none; border-radius:10px; padding:9px 20px; font-size:13px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all .2s; text-decoration:none; }
+.ncta:hover { background:#a30d24; }
+#spacer { display:none; height:64px; }
+
+/* HERO */
+#hero { display:none; background:linear-gradient(135deg,var(--dark) 0%,var(--mid) 55%,#0e3a6a 100%); position:relative; overflow:hidden; padding:90px 40px 80px; min-height:92vh; }
+.hbg { position:absolute; inset:0; background-image:radial-gradient(circle at 20% 80%,rgba(91,163,217,0.12) 0%,transparent 50%),radial-gradient(circle at 80% 20%,rgba(91,163,217,0.08) 0%,transparent 40%); pointer-events:none; }
+.hinner { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:1fr 380px; gap:60px; align-items:center; position:relative; z-index:2; }
+.htag { display:inline-flex; align-items:center; gap:6px; background:rgba(91,163,217,0.15); border:1px solid rgba(91,163,217,0.25); border-radius:100px; padding:5px 16px; font-size:12px; color:var(--blue); margin-bottom:20px; letter-spacing:.06em; text-transform:uppercase; font-weight:600; }
+.hlogo { width:68px; margin-bottom:14px; filter:drop-shadow(0 4px 16px rgba(91,163,217,0.3)); }
+#hero h1 { font-size:clamp(34px,5vw,58px); color:#fff; margin-bottom:18px; max-width:680px; }
+#hero h1 em { color:var(--blue); font-style:normal; }
+.hsub { color:rgba(255,255,255,0.7); font-size:17px; max-width:560px; margin-bottom:32px; }
+.hbtns { display:flex; gap:14px; flex-wrap:wrap; }
+.btn1 { background:var(--red); color:#fff; border:none; border-radius:10px; padding:13px 26px; font-size:15px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all .2s; text-decoration:none; display:inline-block; }
+.btn1:hover { background:#a30d24; transform:translateY(-1px); box-shadow:0 8px 24px rgba(200,16,46,0.35); }
+.btn2 { background:rgba(255,255,255,0.1); color:#fff; border:1px solid rgba(255,255,255,0.2); border-radius:10px; padding:13px 26px; font-size:15px; font-weight:500; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all .2s; text-decoration:none; display:inline-block; }
+.btn2:hover { background:rgba(255,255,255,0.18); }
+.hstats { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:36px; }
+.hs { background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:16px 18px; }
+.hs-n { font-family:'DM Serif Display',serif; font-size:28px; color:#fff; line-height:1; }
+.hs-n span { color:var(--blue); }
+.hs-l { font-size:12px; color:rgba(255,255,255,0.5); margin-top:4px; }
+
+/* PHONE */
+.pwrap { position:relative; display:flex; justify-content:center; }
+.phone { width:228px; background:#0a1e38; border-radius:36px; padding:28px 16px 20px; border:2px solid rgba(91,163,217,0.25); box-shadow:0 40px 80px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.1); position:relative; }
+.phone::before { content:''; position:absolute; top:14px; left:50%; transform:translateX(-50%); width:60px; height:6px; background:rgba(255,255,255,0.12); border-radius:10px; }
+.pscreen { background:#07172b; border-radius:22px; padding:14px; overflow:hidden; }
+.ptime { color:rgba(255,255,255,0.4); font-size:10px; text-align:right; margin-bottom:10px; }
+.pgreet { color:rgba(255,255,255,0.5); font-size:10px; margin-bottom:2px; }
+.pbrand { color:#fff; font-size:13px; font-weight:700; letter-spacing:.02em; margin-bottom:14px; font-family:'DM Serif Display',serif; }
+.pcard { background:linear-gradient(135deg,var(--mid),var(--dark)); border-radius:12px; padding:12px; margin-bottom:10px; border:1px solid rgba(91,163,217,0.2); }
+.pcl { color:rgba(255,255,255,0.5); font-size:9px; margin-bottom:3px; }
+.pcv { color:#fff; font-size:14px; font-weight:700; }
+.pcs { color:var(--blue); font-size:9px; margin-top:2px; }
+.prows { display:flex; flex-direction:column; gap:7px; }
+.prow { background:rgba(255,255,255,0.05); border-radius:8px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center; }
+.prl { color:rgba(255,255,255,0.55); font-size:9px; }
+.prv { color:#fff; font-size:9px; font-weight:600; }
+.pbadge { background:rgba(91,163,217,0.2); color:var(--blue); font-size:8px; padding:2px 6px; border-radius:4px; }
+
+/* SECTIONS shared */
+section { padding:80px 40px; display:none; }
+.si { max-width:1200px; margin:0 auto; }
+.stag { display:inline-flex; align-items:center; gap:6px; background:var(--light); color:var(--mid); border-radius:100px; padding:5px 16px; font-size:12px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; margin-bottom:14px; }
+.stitle { font-size:clamp(26px,4vw,40px); color:var(--dark); margin-bottom:12px; }
+.ssub { color:var(--muted); font-size:16px; max-width:640px; margin-bottom:44px; }
+
+/* ABOUT */
+#about { background:var(--white); }
+.agrid { display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:start; }
+.tl { display:flex; flex-direction:column; gap:18px; }
+.tli { display:flex; gap:16px; align-items:flex-start; }
+.tld { width:12px; height:12px; border-radius:50%; background:var(--red); flex-shrink:0; margin-top:5px; }
+.tly { font-weight:700; color:var(--red); font-size:14px; width:64px; flex-shrink:0; }
+.tlt { color:var(--text); font-size:14px; }
+.sgrid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-bottom:20px; }
+.sc { background:var(--light); border-radius:var(--r); padding:18px; border:1px solid var(--border); }
+.sn { font-family:'DM Serif Display',serif; font-size:30px; color:var(--dark); line-height:1; }
+.sl { font-size:13px; color:var(--muted); margin-top:4px; }
+.ic { background:var(--light); border-radius:var(--r); padding:18px; border:1px solid var(--border); margin-bottom:14px; }
+.ic h4 { font-size:13px; font-weight:700; color:var(--red); margin-bottom:7px; }
+.ic p { font-size:13px; color:var(--muted); line-height:1.6; }
+
+/* WHY */
+#why { background:#f7fafd; }
+.kstrip { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:44px; }
+.kc { background:var(--white); border-radius:var(--r); padding:22px; border:1px solid var(--border); text-align:center; }
+.kn { font-family:'DM Serif Display',serif; font-size:34px; color:var(--dark); line-height:1; }
+.kn em { color:var(--red); font-style:normal; }
+.kl { font-size:12px; color:var(--muted); margin-top:5px; line-height:1.4; }
+.fg5 { display:grid; grid-template-columns:repeat(5,1fr); gap:13px; margin-bottom:36px; }
+.dc { background:var(--white); border-radius:var(--r); padding:18px; border:1px solid var(--border); border-top:3px solid var(--blue); }
+.di { font-size:22px; margin-bottom:9px; }
+.dt { font-weight:700; font-size:13px; color:var(--dark); margin-bottom:5px; }
+.dd { font-size:12.5px; color:var(--muted); line-height:1.5; }
+.fbox { background:var(--dark); border-radius:var(--rl); padding:34px; display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:center; }
+.fbl h3 { font-size:22px; color:#fff; margin-bottom:14px; }
+.fno { color:rgba(255,255,255,0.5); font-size:14px; margin-bottom:8px; display:flex; align-items:center; gap:8px; }
+.fyes { color:rgba(255,255,255,0.85); font-size:14px; }
+.qbig { font-family:'DM Serif Display',serif; font-size:26px; color:#fff; border-left:3px solid var(--red); padding-left:18px; font-style:italic; }
+
+/* CVP */
+#cvp { background:var(--white); }
+.cg { display:grid; grid-template-columns:repeat(2,1fr); gap:18px; margin-bottom:36px; }
+.cc { background:var(--light); border-radius:var(--r); padding:22px; border:1px solid var(--border); }
+.cn { font-family:'DM Serif Display',serif; font-size:26px; color:var(--dark); margin-bottom:8px; }
+.ct { font-weight:700; font-size:14px; color:var(--dark); margin-bottom:5px; }
+.cdesc { font-size:13px; color:var(--muted); }
+.vtbl { width:100%; border-collapse:collapse; background:var(--white); border-radius:var(--r); overflow:hidden; border:1px solid var(--border); margin-bottom:28px; }
+.vtbl th { background:var(--dark); color:#fff; padding:12px 16px; font-size:13px; text-align:left; font-family:'DM Sans',sans-serif; }
+.vtbl td { padding:12px 16px; font-size:13px; color:var(--text); border-bottom:1px solid var(--border); }
+.vtbl tr:last-child td { border-bottom:none; }
+.vtbl tr:nth-child(even) td { background:var(--light); }
+.ag3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.ac { background:var(--dark); border-radius:var(--r); padding:18px; color:#fff; }
+.at { font-weight:700; font-size:13px; margin-bottom:5px; color:var(--blue); }
+.ad { font-size:13px; color:rgba(255,255,255,0.6); }
+
+/* VAS */
+#vas { background:#f7fafd; }
+.vf { background:var(--dark); border-radius:var(--rl); padding:26px 34px; margin-bottom:36px; text-align:center; }
+.vf h3 { font-size:clamp(18px,2.5vw,30px); color:#fff; }
+.vf em { color:var(--blue); font-style:normal; }
+.vg4 { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:36px; }
+.vc { background:var(--white); border-radius:var(--r); padding:18px; border:1px solid var(--border); }
+.vi { font-size:22px; margin-bottom:9px; }
+.vtit { font-weight:700; font-size:13px; color:var(--dark); margin-bottom:5px; }
+.vtxt { font-size:12.5px; color:var(--muted); margin-bottom:10px; }
+.trow { display:flex; gap:6px; flex-wrap:wrap; }
+.tag { display:inline-block; font-size:10px; font-weight:600; padding:3px 8px; border-radius:100px; letter-spacing:.03em; }
+.tr { background:rgba(13,43,78,0.08); color:var(--dark); }
+.ts { background:rgba(91,163,217,0.12); color:var(--mid); }
+.th { background:rgba(200,16,46,0.08); color:var(--red); }
+.gtbl { width:100%; border-collapse:collapse; background:var(--white); border-radius:var(--r); overflow:hidden; border:1px solid var(--border); }
+.gtbl th { background:var(--dark); color:#fff; padding:12px 16px; font-size:13px; text-align:left; font-family:'DM Sans',sans-serif; }
+.gtbl td { padding:12px 16px; font-size:13px; color:var(--text); border-bottom:1px solid var(--border); }
+.gtbl tr:last-child td { border-bottom:none; }
+.gtbl tr:nth-child(even) td { background:var(--light); }
+
+/* CYBER */
+.cybgrid { display:grid; grid-template-columns:1fr 1fr; gap:36px; margin-bottom:36px; }
+.cbc { background:var(--white); border-radius:var(--rl); padding:26px; border:1px solid var(--border); }
+.cbc h3 { font-size:17px; color:var(--dark); margin-bottom:5px; }
+.cbsub { font-size:13px; color:var(--muted); margin-bottom:18px; }
+.flist { display:flex; flex-direction:column; gap:9px; }
+.flist li { display:flex; align-items:flex-start; gap:9px; font-size:13px; color:var(--text); list-style:none; }
+.flist li::before { content:'✓'; color:var(--blue); font-weight:700; flex-shrink:0; }
+.s66 { background:var(--dark); border-radius:var(--rl); padding:26px; text-align:center; margin-bottom:20px; }
+.s66 .big { font-family:'DM Serif Display',serif; font-size:60px; color:var(--blue); line-height:1; }
+.s66 p { color:rgba(255,255,255,0.65); font-size:13px; margin-top:7px; }
+.tgrid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:18px; }
+.tier { background:var(--light); border-radius:10px; padding:13px; text-align:center; border:1px solid var(--border); }
+.tiern { font-weight:700; font-size:14px; color:var(--red); margin-bottom:4px; }
+.tierd { font-size:12px; color:var(--muted); }
+.fttbl { width:100%; border-collapse:collapse; background:var(--white); border-radius:var(--r); overflow:hidden; border:1px solid var(--border); margin-top:28px; }
+.fttbl th { background:var(--dark); color:#fff; padding:12px 16px; font-size:13px; text-align:left; font-family:'DM Sans',sans-serif; }
+.fttbl td { padding:12px 16px; font-size:13px; color:var(--text); border-bottom:1px solid var(--border); }
+.fttbl tr:last-child td { border-bottom:none; }
+.fttbl tr:nth-child(even) td { background:var(--light); }
+
+/* USE CASES */
+#usecases { background:var(--white); }
+.pbanner { background:linear-gradient(135deg,var(--dark),var(--mid)); border-radius:var(--rl); padding:34px; margin-bottom:36px; display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:center; }
+.pbl h3 { color:#fff; font-size:22px; margin-bottom:7px; }
+.pbl p { color:rgba(255,255,255,0.6); font-size:13px; }
+.ppills { display:flex; flex-direction:column; gap:9px; }
+.ppill { background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:9px 13px; display:flex; align-items:center; gap:10px; }
+.ppill-i { font-size:15px; flex-shrink:0; }
+.ppill-t { font-size:13px; color:rgba(255,255,255,0.75); }
+.ucg { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-bottom:32px; }
+.uc { background:var(--light); border-radius:var(--r); padding:22px; border:1px solid var(--border); }
+.uch { display:flex; align-items:center; gap:10px; margin-bottom:9px; }
+.uci { font-size:20px; }
+.uct { font-weight:700; font-size:14px; color:var(--dark); }
+.uctxt { font-size:13px; color:var(--muted); margin-bottom:9px; }
+.ucb { font-size:12px; color:var(--mid); font-weight:600; }
+.ptbl { width:100%; border-collapse:collapse; background:var(--white); border-radius:var(--r); overflow:hidden; border:1px solid var(--border); }
+.ptbl th { background:var(--dark); color:#fff; padding:12px 16px; font-size:13px; text-align:left; font-family:'DM Sans',sans-serif; }
+.ptbl td { padding:12px 16px; font-size:13px; color:var(--text); border-bottom:1px solid var(--border); }
+.ptbl tr:last-child td { border-bottom:none; }
+.ptbl tr:nth-child(even) td { background:var(--light); }
+
+/* EVP */
+#evp { background:#f7fafd; }
+.eintro { background:var(--dark); border-radius:var(--rl); padding:32px; margin-bottom:36px; text-align:center; }
+.eintro h3 { color:#fff; font-size:22px; margin-bottom:7px; }
+.eintro p { color:rgba(255,255,255,0.55); font-size:14px; }
+.eg5 { display:grid; grid-template-columns:repeat(5,1fr); gap:13px; margin-bottom:28px; }
+.ec { background:var(--white); border-radius:var(--r); padding:18px; border:1px solid var(--border); border-top:3px solid var(--red); }
+.en { font-family:'DM Serif Display',serif; font-size:26px; color:var(--red); margin-bottom:7px; }
+.etit { font-weight:700; font-size:13px; color:var(--dark); margin-bottom:5px; }
+.etxt { font-size:12px; color:var(--muted); line-height:1.5; }
+.shg { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.shc { background:var(--white); border-radius:var(--r); padding:22px; border:1px solid var(--border); }
+.shi { font-size:22px; margin-bottom:9px; }
+.sht { font-weight:700; font-size:13px; color:var(--dark); margin-bottom:9px; }
+.shl { display:flex; flex-direction:column; gap:6px; }
+.shl li { font-size:13px; color:var(--muted); list-style:none; display:flex; align-items:flex-start; gap:7px; }
+.shl li::before { content:'→'; color:var(--blue); font-weight:700; flex-shrink:0; }
+
+/* CX */
+#cx { background:var(--white); }
+.cxi { display:grid; grid-template-columns:repeat(5,1fr); gap:13px; margin-bottom:36px; }
+.cxc { background:var(--light); border-radius:var(--r); padding:17px; border:1px solid var(--border); text-align:center; }
+.cxci { font-size:22px; margin-bottom:7px; }
+.cxct { font-weight:700; font-size:12px; color:var(--dark); margin-bottom:4px; }
+.cxtx { font-size:11px; color:var(--muted); }
+.cxst { background:var(--dark); border-radius:var(--rl); padding:26px; margin-bottom:20px; }
+.cxst h3 { color:#fff; font-size:17px; margin-bottom:14px; }
+.ctags { display:flex; flex-wrap:wrap; gap:7px; }
+.ctag { background:rgba(91,163,217,0.15); border:1px solid rgba(91,163,217,0.2); color:var(--blue); font-size:12px; padding:4px 11px; border-radius:6px; font-weight:500; }
+.cxig { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.cxic { background:var(--white); border-radius:var(--r); padding:18px; border:1px solid var(--border); }
+.cxit { font-weight:700; font-size:13px; color:var(--dark); margin-bottom:7px; }
+.cxix { font-size:13px; color:var(--muted); }
+
+/* MODELS */
+#models { background:#f7fafd; }
+.mnote { background:var(--light); border:1px solid var(--border); border-radius:10px; padding:13px 18px; font-size:13px; color:var(--muted); margin-bottom:28px; }
+.mcards { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-bottom:32px; }
+.mcard { background:var(--white); border-radius:var(--rl); padding:26px; border:2px solid var(--border); position:relative; }
+.mcard.rec { border-color:var(--red); box-shadow:0 0 0 1px rgba(200,16,46,0.1); }
+.mrec { position:absolute; top:-12px; left:50%; transform:translateX(-50%); background:var(--red); color:#fff; font-size:11px; font-weight:700; padding:3px 16px; border-radius:100px; white-space:nowrap; }
+.mname { font-weight:700; font-size:17px; color:var(--dark); margin-bottom:5px; }
+.mcost { font-family:'DM Serif Display',serif; font-size:24px; color:var(--red); margin-bottom:3px; }
+.mmeta { font-size:12px; color:var(--muted); margin-bottom:16px; }
+.mfl { display:flex; flex-direction:column; gap:7px; }
+.mf { font-size:13px; color:var(--text); display:flex; align-items:flex-start; gap:7px; }
+.mf::before { content:'✓'; color:var(--blue); font-weight:700; flex-shrink:0; }
+.stbl { width:100%; border-collapse:collapse; background:var(--white); border-radius:var(--r); overflow:hidden; border:1px solid var(--border); }
+.stbl th { background:var(--dark); color:#fff; padding:12px 16px; font-size:13px; text-align:left; font-family:'DM Sans',sans-serif; }
+.stbl td { padding:11px 16px; font-size:13px; color:var(--text); border-bottom:1px solid var(--border); text-align:center; }
+.stbl td:first-child { text-align:left; font-weight:500; }
+.stbl tr:last-child td { border-bottom:none; }
+.stbl tr:nth-child(even) td { background:var(--light); }
+.chk { color:var(--blue); font-weight:700; }
+.opt { color:var(--muted); }
+.no { color:var(--red); font-weight:700; }
+
+/* METHODOLOGY */
+#meth { background:var(--white); }
+.tlh { display:flex; align-items:flex-start; gap:0; margin-bottom:44px; overflow-x:auto; padding-bottom:10px; }
+.tlhi { flex:1; min-width:120px; position:relative; text-align:center; }
+.tlhi::before { content:''; position:absolute; top:18px; left:50%; right:-50%; height:2px; background:var(--border); z-index:0; }
+.tlhi:last-child::before { display:none; }
+.tlhd { width:36px; height:36px; border-radius:50%; background:var(--light); border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; color:var(--dark); margin:0 auto 9px; position:relative; z-index:1; }
+.tlhi.gate .tlhd { background:var(--red); border-color:var(--red); color:#fff; font-size:12px; }
+.tlhi.last .tlhd { background:var(--dark); border-color:var(--dark); color:#fff; font-size:14px; }
+.tlhl { font-size:11px; font-weight:600; color:var(--dark); margin-bottom:3px; }
+.tlhs { font-size:10px; color:var(--muted); }
+.delg { display:grid; grid-template-columns:repeat(5,1fr); gap:13px; margin-bottom:36px; }
+.delc { background:var(--light); border-radius:var(--r); padding:16px; border:1px solid var(--border); }
+.delco { font-weight:800; font-size:17px; color:var(--red); margin-bottom:5px; }
+.deln { font-weight:700; font-size:12px; color:var(--dark); margin-bottom:5px; }
+.delt { font-size:11px; color:var(--muted); }
+.opg { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+.opc { background:var(--white); border-radius:var(--r); padding:22px; border:1px solid var(--border); }
+.opp { font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:5px; }
+.opn { font-weight:700; font-size:15px; color:var(--dark); margin-bottom:12px; }
+.opl { display:flex; flex-direction:column; gap:6px; }
+.opl li { font-size:13px; color:var(--muted); list-style:none; display:flex; align-items:flex-start; gap:7px; }
+.opl li::before { content:'·'; color:var(--blue); font-weight:700; flex-shrink:0; }
+
+/* CTA + FOOTER */
+#cta { background:linear-gradient(135deg,var(--dark),var(--mid)); padding:80px 40px; display:none; text-align:center; }
+#cta h2 { color:#fff; font-size:clamp(26px,4vw,40px); margin-bottom:14px; }
+#cta p { color:rgba(255,255,255,0.6); font-size:16px; margin-bottom:32px; }
+footer { background:var(--dark); color:rgba(255,255,255,0.55); padding:48px 40px; display:none; }
+.fg { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:36px; }
+.fbrand h3 { color:#fff; font-size:17px; margin-bottom:7px; }
+.fbrand p { font-size:13px; line-height:1.6; margin-bottom:12px; }
+.fcol h4 { color:#fff; font-size:13px; font-weight:700; margin-bottom:12px; letter-spacing:.04em; }
+.fcol ul { list-style:none; display:flex; flex-direction:column; gap:7px; }
+.fcol ul li a { color:rgba(255,255,255,0.45); font-size:13px; text-decoration:none; transition:color .2s; }
+.fcol ul li a:hover { color:var(--blue); }
+.fbot { max-width:1200px; margin:28px auto 0; padding-top:22px; border-top:1px solid rgba(255,255,255,0.1); display:flex; justify-content:space-between; align-items:center; font-size:12px; }
+.fhash { color:var(--blue); font-weight:600; }
+
+/* RESPONSIVE */
+@media(max-width:900px) {
+  .hinner,.agrid,.cybgrid,.pbanner,.fbox,.fg { grid-template-columns:1fr; }
+  .pwrap { display:none; }
+  .fg5,.eg5,.cxi,.delg { grid-template-columns:repeat(2,1fr); }
+  .kstrip,.vg4,.mcards,.shg,.opg { grid-template-columns:repeat(2,1fr); }
+  .ag3,.tgrid3 { grid-template-columns:1fr 1fr; }
+  #nav { padding:0 20px; }
+  .nlinks { display:none; }
+  section,#hero,#about,#cta,footer { padding:60px 20px; }
+}
+@media(max-width:600px) {
+  .fg5,.eg5,.kstrip,.vg4,.cxi,.mcards,.ag3,.tgrid3,.delg,.opg,.shg { grid-template-columns:1fr; }
+  .cg,.ucg { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOCKSCREEN -->
+<div id="lock">
+  <div class="lcard">
+    <img id="llogo" class="llogo" alt="Blue Bulls">
+    <div class="lbadge">🔒 Confidential Document</div>
+    <h2>Access Document</h2>
+    <p>This document is for authorised Blue Bulls recipients only. Enter your credentials to continue.</p>
+    <div class="lfield"><input type="text" id="lu" placeholder="Username" autocomplete="off" autocorrect="off" autocapitalize="off"></div>
+    <div class="lfield"><input type="password" id="lp" placeholder="Password"></div>
+    <button class="lbtn" onclick="checkLock()">Access Document →</button>
+    <div id="lerr">❌ Incorrect credentials. Please try again.</div>
+    <div class="lfooter">🔒 Password protected · Confidential · DSG / Broadbrand © 2026</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a class="nbrand" href="#hero">
+    <img id="nlogo" class="nlogo" alt="Blue Bulls">
+    <span class="npill">MVNO 2026</span>
+  </a>
+  <ul class="nlinks">
+    <li><a href="#why">Why MVNOs</a></li>
+    <li><a href="#cvp">CVP</a></li>
+    <li><a href="#vas">VAS</a></li>
+    <li><a href="#usecases">Use Cases</a></li>
+    <li><a href="#evp">EVP</a></li>
+    <li><a href="#models">Models</a></li>
+    <li><a href="#meth">Methodology</a></li>
+  </ul>
+  <a class="ncta" href="#cta">Get in touch</a>
+</nav>
+<div id="spacer"></div>
+
+<!-- HERO -->
+<div id="hero">
+  <div class="hbg"></div>
+  <div class="hinner">
+    <div>
+      <div class="htag">Workshop · 21 April 2026 · Pretoria</div>
+      <img id="hlogo" class="hlogo" alt="Blue Bulls">
+      <h1>A fan-first MVNO built around the <em>Blue Bulls</em> experience.</h1>
+      <p class="hsub">The Blue Bulls Digital Fan &amp; Revenue Platform — turning everyday connectivity into matchday value, loyalty rewards, and fan ecosystem growth. Not a telecom product. A fan engagement engine.</p>
+      <div class="hbtns">
+        <a class="btn1" href="#usecases">Explore Use Cases →</a>
+        <a class="btn2" href="#models">View Pricing Models</a>
+      </div>
+      <div class="hstats">
+        <div class="hs"><div class="hs-n">20–<span>40%</span></div><div class="hs-l">ARPU increase via layered VAS</div></div>
+        <div class="hs"><div class="hs-n">3<span>×</span></div><div class="hs-l">Higher LTV with bundled VAS</div></div>
+        <div class="hs"><div class="hs-n"><span>10</span></div><div class="hs-l">Differentiated Blue Bulls use cases</div></div>
+        <div class="hs"><div class="hs-n"><span>71%</span></div><div class="hs-l">More loyal via personalisation</div></div>
+      </div>
+    </div>
+    <div class="pwrap">
+      <div class="phone">
+        <div class="pscreen">
+          <div class="ptime">9:41 ▲▲</div>
+          <div class="pgreet">Welcome back</div>
+          <div class="pbrand">BLUE BULLS MOBILE</div>
+          <div class="pcard">
+            <div class="pcl">Mobile Balance</div>
+            <div class="pcv">4.2 GB of 6 GB</div>
+            <div class="pcs">Bulls Fan Connect · Active</div>
+          </div>
+          <div class="prows">
+            <div class="prow"><div class="prl">Fan Rewards</div><div class="prv"><span class="pbadge">+620 MB</span></div></div>
+            <div class="prow"><div class="prl">Matches attended</div><div class="prv">8 this season</div></div>
+            <div class="prow"><div class="prl">Zero-rated Bulls app</div><div class="prv">✓ Active</div></div>
+            <div class="prow"><div class="prl">Loyalty tier</div><div class="prv">🥇 Gold Fan</div></div>
+            <div class="prow"><div class="prl">Cybersecurity</div><div class="prv">Protected</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="si">
+    <div class="stag">About DSG / Broadbrand</div>
+    <h2 class="stitle">25+ years building Africa's telco future</h2>
+    <p class="ssub">From founding in 1998 to launching Africa's leading MVNE platform, DSG and Broadbrand bring deep operational expertise, award-winning CX capability, and proven MVNO success across the continent.</p>
+    <div class="agrid">
+      <div>
+        <div class="tl">
+          <div class="tli"><div class="tld"></div><div class="tly">1998</div><div class="tlt">Founded — CXG, UPay, UFreight, DigitalMall established</div></div>
+          <div class="tli"><div class="tld"></div><div class="tly">2000</div><div class="tlt">FTSE 250 listed entity</div></div>
+          <div class="tli"><div class="tld"></div><div class="tly">2006–08</div><div class="tlt">Cell One Namibia (GSM) · Sasatel Tanzania (CDMA) · Broadband Company Uganda (WiMAX)</div></div>
+          <div class="tli"><div class="tld"></div><div class="tly">2012</div><div class="tlt">Broadbrand launched</div></div>
+          <div class="tli"><div class="tld"></div><div class="tly">2013</div><div class="tlt">MVNE — Mobile Virtual Network Enabler launched</div></div>
+          <div class="tli"><div class="tld"></div><div class="tly">2018</div><div class="tlt">Digital Resilience launched</div></div>
+          <div class="tli"><div class="tld"></div><div class="tly">2024</div><div class="tlt">eInsurer — Cyber Insurance launched</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="sgrid">
+          <div class="sc"><div class="sn">1,000+</div><div class="sl">Contact centre seats, JHB &amp; Cape Town</div></div>
+          <div class="sc"><div class="sn">6</div><div class="sl">Office locations across Africa &amp; Seychelles</div></div>
+          <div class="sc"><div class="sn">10+</div><div class="sl">Industry sectors served</div></div>
+          <div class="sc"><div class="sn">25+</div><div class="sl">Years of telco &amp; CX expertise</div></div>
+        </div>
+        <div class="ic">
+          <h4>Awards &amp; Recognition</h4>
+          <p>Contact Centre World Silver &amp; Gold · BPESA National Winner · CCMG 1st Place 2017 · 2019 Engage Awards · CXA Customer Experience Africa · BPESA Alchemy Award 2025 · MMA Smarties SA Finalist 2025 · CCMG National Contact Centre Awards 2024 Finalist</p>
+        </div>
+        <div class="ic">
+          <h4>Key Clients Across Sectors</h4>
+          <p><strong>Financial:</strong> Capitec · FNB · Standard Bank · Investec · Santam · TransUnion<br><strong>Telco:</strong> MTN · Vodacom · Telkom · Rain · Kliq · Telecom Namibia<br><strong>Retail:</strong> SPAR · Woolworths · Pepkor · South African Airways · Gautrain<br><strong>QSR:</strong> KFC · Pizza Hut · Starbucks · Nando's · Steers · Debonairs</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY -->
+<section id="why">
+  <div class="si">
+    <div class="stag">Why MVNOs Matter</div>
+    <h2 class="stitle">MVNOs are no longer side projects. They are strategic digital brands.</h2>
+    <p class="ssub">Success requires more than network access or a clever app. It takes alignment across five dimensions — and Blue Bulls is uniquely positioned to execute on all five.</p>
+    <div class="kstrip">
+      <div class="kc"><div class="kn"><em>40%+</em></div><div class="kl">Churn common without great CX — MVNO Nation Study</div></div>
+      <div class="kc"><div class="kn">20–<em>40%</em></div><div class="kl">ARPU increase through layered VAS</div></div>
+      <div class="kc"><div class="kn">3<em>×</em></div><div class="kl">Higher LTV per user with bundled VAS</div></div>
+      <div class="kc"><div class="kn"><em>71%</em></div><div class="kl">More likely to report loyalty via personalisation — Zendesk</div></div>
+    </div>
+    <div class="fg5">
+      <div class="dc"><div class="di">📡</div><div class="dt">CVP</div><div class="dd">A value proposition that resonates deeply with fans. Not connectivity — relevance.</div></div>
+      <div class="dc"><div class="di">📊</div><div class="dt">Marketing</div><div class="dd">Scalable, data-driven fan acquisition and retention. AI-powered campaigns that scale.</div></div>
+      <div class="dc"><div class="di">💎</div><div class="dt">Customer Value</div><div class="dd">Maximise ARPU, engagement, and brand lifetime value through smart segmentation and CVM.</div></div>
+      <div class="dc"><div class="di">✨</div><div class="dt">Customer Experience</div><div class="dd">Frictionless, digital-first and emotionally intelligent — from onboarding to loyalty journeys.</div></div>
+      <div class="dc"><div class="di">🔗</div><div class="dt">VAS</div><div class="dd">Smart service bundling that unlocks loyalty and margin. Every service is a reason to stay.</div></div>
+    </div>
+    <div class="fbox">
+      <div class="fbl">
+        <h3>The MVNO Fallacy</h3>
+        <div class="fno">❌ NOT just about tech</div>
+        <div class="fno">❌ NOT about copying the MNO</div>
+        <div class="fno">❌ NOT enough to launch with low prices</div>
+      </div>
+      <div>
+        <div class="qbig">"MVNOs don't compete on price. They win on value."</div>
+        <p style="color:rgba(255,255,255,0.5);font-size:14px;margin-top:14px;">IS about building a business with its own brand logic, fan segments, and economics.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CVP -->
+<section id="cvp">
+  <div class="si">
+    <div class="stag">Customer Value Proposition</div>
+    <h2 class="stitle">Great CVPs don't just sell connectivity. They sell relevance.</h2>
+    <p class="ssub">The CVP is Blue Bulls' strategic weapon. It must align with brand equity, how fans experience rugby, and South Africa's growing digital fan economy.</p>
+    <div style="background:var(--dark);border-radius:var(--rl);padding:26px;margin-bottom:32px;text-align:center;">
+      <h3 style="font-size:clamp(16px,2.5vw,24px);color:var(--blue);font-family:'DM Serif Display',serif;">"AN MVNO IS A DIGITAL DELIVERY PLATFORM OFFERING UNPRECEDENTED VALUE, ANALYTICS &amp; ENGAGEMENT"</h3>
+    </div>
+    <div class="cg">
+      <div class="cc"><div class="cn">1</div><div class="ct">High Perceived Value, Low Comparative Cost</div><div class="cdesc">2GB data retail value R160/pm vs R39 actual cost — an extraordinary rewards mechanism for fan behaviour.</div></div>
+      <div class="cc"><div class="cn">2</div><div class="ct">Passive Behavioural Data Collection</div><div class="cdesc">The SIM becomes a data asset enabling one-to-one personalised marketing and smarter fan product decisions.</div></div>
+      <div class="cc"><div class="cn">3</div><div class="ct">Greater Customer Entanglement</div><div class="cdesc">Deep daily integration into fan life reduces churn and dramatically increases engagement and lifetime value.</div></div>
+      <div class="cc"><div class="cn">4</div><div class="ct">Fan Ecosystem Growth</div><div class="cdesc">A vehicle to stimulate community benefits, youth development, grassroots growth, and sponsor activation.</div></div>
+    </div>
+    <h3 style="font-size:17px;color:var(--dark);margin-bottom:14px;">CVP Validation Framework</h3>
+    <table class="vtbl">
+      <tr><th>Dimension</th><th>Validation Question</th></tr>
+      <tr><td>Offering</td><td>Is the offering differentiated — not just cheaper?</td></tr>
+      <tr><td>Value</td><td>Can we prove value through case studies or trials?</td></tr>
+      <tr><td>Alignment</td><td>Are we aligned with target segment expectations?</td></tr>
+      <tr><td>Goals</td><td>Does the CVP support long-term brand and margin goals?</td></tr>
+    </table>
+    <h3 style="font-size:17px;color:var(--dark);margin:28px 0 14px;">Combined CVP Advantages</h3>
+    <div class="ag3">
+      <div class="ac"><div class="at">Non-comparative Proposition</div><div class="ad">Blue Bulls' fan relationship embedded in connectivity — competitors can't replicate it.</div></div>
+      <div class="ac"><div class="at">Greater Customer Insight</div><div class="ad">Rich behavioural data from SIM usage enables smarter products and personalised fan offers.</div></div>
+      <div class="ac"><div class="at">Improved Security</div><div class="ad">Bundled cybersecurity and identity tools protect fans while differentiating the platform.</div></div>
+      <div class="ac"><div class="at">Converged Content</div><div class="ad">Zero-rated Bulls content + match updates + loyalty create a daily-use super platform.</div></div>
+      <div class="ac"><div class="at">Greater Retention</div><div class="ad">Emotional stickiness through fan identity, exclusive access, and reward mechanisms.</div></div>
+      <div class="ac"><div class="at">Better Engagement</div><div class="ad">One-to-one personalised engagement turning passive supporters into active digital fans.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- VAS -->
+<section id="vas">
+  <div class="si">
+    <div class="stag">Value-Added Services</div>
+    <h2 class="stitle">VAS = Revenue + Differentiation + Retention</h2>
+    <p class="ssub">MVNOs win when they monetise beyond connectivity. A single VAS can be the reason a subscriber stays — or leaves. Blue Bulls has the ecosystem to stack unique VAS no pure telco can replicate.</p>
+    <div class="vf"><h3>📈 New Revenue <em>·</em> 🧲 Stickiness <em>·</em> 💰 Higher Margins <em>·</em> 🔁 Lower Churn</h3></div>
+    <div class="vg4">
+      <div class="vc"><div class="vi">🏆</div><div class="vtit">Fan Engagement &amp; Loyalty</div><div class="vtxt">Gamified rewards — points, streaks, tiers (Silver, Gold, Platinum). Real-time Xanite campaign engine.</div><div class="trow"><span class="tag ts">Retention</span><span class="tag tr">Stickiness</span></div></div>
+      <div class="vc"><div class="vi">🔒</div><div class="vtit">Cybersecurity &amp; Parental Controls</div><div class="vtxt">Bitdefender #1 ranked protection, Africa exclusive via Digital Resilience. Antivirus, VPN, parental controls.</div><div class="trow"><span class="tag tr">Revenue</span><span class="tag ts">Stickiness</span></div></div>
+      <div class="vc"><div class="vi">🛡️</div><div class="vtit">Personal Cyber Insurance</div><div class="vtxt">eInsurer — theft of funds, ID theft, cyberbullying, ransomware. Three tiers: MEGA, GIGA, TERA.</div><div class="trow"><span class="tag tr">Revenue</span><span class="tag th">High Margin</span></div></div>
+      <div class="vc"><div class="vi">🚗</div><div class="vtit">Driver Safety &amp; Telematics</div><div class="vtxt">Sentiance on-device AI — driving scores, crash detection, lifestyle insights. Used by Uber, Absa, State Farm.</div><div class="trow"><span class="tag tr">Revenue</span><span class="tag tr">Differentiation</span></div></div>
+      <div class="vc"><div class="vi">📶</div><div class="vtit">eSIM &amp; Roaming Packs</div><div class="vtxt">Dual eSIM for local + global coverage. Essential for travelling supporters and team staff on tour.</div><div class="trow"><span class="tag tr">Revenue</span><span class="tag ts">Cross-border</span></div></div>
+      <div class="vc"><div class="vi">🏦</div><div class="vtit">Mobile Financial Services</div><div class="vtxt">Wallets, loans, insurance, payments via UPay. Digital payments for matchday, merch, and tickets.</div><div class="trow"><span class="tag tr">Revenue</span><span class="tag ts">Stickiness</span></div></div>
+      <div class="vc"><div class="vi">❤️</div><div class="vtit">Health &amp; Wellness</div><div class="vtxt">Telehealth, fitness, mental wellbeing — turning the SIM into a daily health companion for fans.</div><div class="trow"><span class="tag ts">Retention</span><span class="tag ts">Stickiness</span></div></div>
+      <div class="vc"><div class="vi">🎬</div><div class="vtit">Entertainment Bundles</div><div class="vtxt">Streaming, gaming, exclusive Bulls content. Zero-rated access to Bulls app and match updates.</div><div class="trow"><span class="tag tr">Revenue</span><span class="tag tr">Differentiation</span></div></div>
+    </div>
+    <h3 style="font-size:17px;color:var(--dark);margin-bottom:14px;">Global VAS Benchmarks</h3>
+    <table class="gtbl">
+      <tr><th>Operator</th><th>Country</th><th>VAS Strategy</th></tr>
+      <tr><td>M-Pesa</td><td>Kenya</td><td>$900M+ revenue from nano-loans and mobile wallets</td></tr>
+      <tr><td>Jio</td><td>India</td><td>Bundles OTT (Disney+, Netflix, JioCinema) to boost retention</td></tr>
+      <tr><td>DStv Internet</td><td>SA/Africa</td><td>Bundles satellite TV and LTE connectivity</td></tr>
+      <tr><td>Telkomsel</td><td>Indonesia</td><td>Health platform bundled with SIMs</td></tr>
+      <tr><td>Verizon Cloud</td><td>USA</td><td>Monetises peace-of-mind with paid backups</td></tr>
+      <tr><td>Tesco Mobile</td><td>UK</td><td>Ties loyalty points to top-ups, drives retail synergy</td></tr>
+    </table>
+    <h3 style="font-size:19px;color:var(--dark);margin:44px 0 14px;">Cybersecurity as a Strategic VAS</h3>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:22px;">DSG holds exclusive Africa distribution rights for Bitdefender via Digital Resilience — giving Blue Bulls Mobile a market-leading cybersecurity VAS no competitor can offer.</p>
+    <div class="cybgrid">
+      <div class="cbc">
+        <h3>Bitdefender — via Digital Resilience</h3>
+        <div class="cbsub">Multi-Access Security Suite</div>
+        <ul class="flist">
+          <li>Advanced antivirus and malware protection</li>
+          <li>Safe browsing and real-time threat detection</li>
+          <li>Identity protection and online privacy</li>
+          <li>Secure VPN for encrypted connectivity</li>
+          <li>Single app with unified protection</li>
+          <li>Cross-platform: Windows · Android · iOS · Chromebook</li>
+          <li>Globally recognised, #1 ranked device and online protection</li>
+        </ul>
+        <div style="margin-top:18px;">
+          <div class="cbsub">Parental Controls</div>
+          <ul class="flist" style="margin-top:10px;">
+            <li>App filtering and blocking</li>
+            <li>Screen time and time-of-day usage limits</li>
+            <li>Web filtering and content categorisation</li>
+            <li>Location tracking and geofencing alerts</li>
+            <li>Activity reports and child digital behaviour insights</li>
+            <li>Centralised management across all child devices</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="s66"><div class="big">66%</div><p>of parents worry about what apps their children are using</p></div>
+        <div class="cbc">
+          <h3>eInsurer — Personal Cyber Insurance</h3>
+          <div class="cbsub">Comprehensive cyber protection for individuals &amp; families</div>
+          <ul class="flist" style="margin-bottom:14px;">
+            <li>Theft of funds via mobile banking or digital wallets</li>
+            <li>Identity theft and document fraud</li>
+            <li>Cyberbullying and online harassment</li>
+            <li>Cyber extortion and ransomware</li>
+            <li>Data loss and device compromise</li>
+            <li>Trauma counselling and school relocation for affected children</li>
+          </ul>
+          <div class="tgrid3">
+            <div class="tier"><div class="tiern">MEGA</div><div class="tierd">Theft of funds</div></div>
+            <div class="tier"><div class="tiern">GIGA</div><div class="tierd">Theft + ID Theft + Cyberbullying</div></div>
+            <div class="tier"><div class="tiern">TERA</div><div class="tierd">Full coverage incl. privacy &amp; liability</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <table class="fttbl">
+      <tr><th>MVNO Benefit</th><th>Customer Value</th></tr>
+      <tr><td>New high-margin revenue stream</td><td>Coverage for cyber threats beyond device security</td></tr>
+      <tr><td>Differentiates bundles beyond telco</td><td>Relevance in rising threat landscape: mobile wallets, youth apps, scams</td></tr>
+      <tr><td>Adds emotional stickiness to family plans</td><td>Protection for children, including bullying-related trauma and school change costs</td></tr>
+      <tr><td>Ready for embedded onboarding</td><td>Simple provisioning via self-care app or bundled signup</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- USE CASES -->
+<section id="usecases">
+  <div class="si">
+    <div class="stag">Blue Bulls Use Cases</div>
+    <h2 class="stitle">A unique value proposition for Blue Bulls</h2>
+    <p class="ssub">"Your Team. Your Network. Your Everyday Passion." — Blue Bulls positioned not as a telecom provider, but as the <strong>Blue Bulls Digital Fan &amp; Revenue Platform.</strong></p>
+    <div class="pbanner">
+      <div class="pbl">
+        <h3>Core Value Pillars</h3>
+        <p>This is not telecom — it's a fan monetisation and engagement engine embedded into every interaction with the Bulls brand.</p>
+      </div>
+      <div class="ppills">
+        <div class="ppill"><div class="ppill-i">🏟️</div><div class="ppill-t">Matchday monetisation</div></div>
+        <div class="ppill"><div class="ppill-i">📱</div><div class="ppill-t">Fan engagement beyond the stadium</div></div>
+        <div class="ppill"><div class="ppill-i">🏆</div><div class="ppill-t">Loyalty and lifetime value</div></div>
+        <div class="ppill"><div class="ppill-i">🤝</div><div class="ppill-t">Sponsor ecosystem activation</div></div>
+        <div class="ppill"><div class="ppill-i">🌱</div><div class="ppill-t">Youth and grassroots growth</div></div>
+      </div>
+    </div>
+    <div class="ucg">
+      <div class="uc"><div class="uch"><div class="uci">📲</div><div class="uct">Fan Connect SIM — Core Engagement Layer</div></div><div class="uctxt">A branded SIM/eSIM turning every supporter into a digitally connected Bulls member. Zero-rated Bulls app, exclusive team content, data/airtime rewards for fan engagement.</div><div class="ucb">✓ Always-on connection · Increased digital engagement · Strong fan identity</div></div>
+      <div class="uc"><div class="uch"><div class="uci">🏟️</div><div class="uct">Matchday Experience Platform — Revenue Driver</div></div><div class="uctxt">Stadium-only data boosts, in-seat ordering, real-time stats, replays, location-based food/merch/upgrade offers. Enhances and monetises the live stadium experience.</div><div class="ucb">✓ Drives direct matchday revenue uplift</div></div>
+      <div class="uc"><div class="uch"><div class="uci">⭐</div><div class="uct">Loyalty &amp; Rewards Engine</div></div><div class="uctxt">Turn fan activity into a reward-driven ecosystem. Earn airtime/data for attending matches, buying merch, daily engagement. Tiered loyalty: Silver, Gold, Platinum Fans.</div><div class="ucb">✓ Increased retention · Higher engagement · Stronger emotional loyalty</div></div>
+      <div class="uc"><div class="uch"><div class="uci">📶</div><div class="uct">MTN Ecosystem Integration</div></div><div class="uctxt">Leverage MTN Network as a core differentiator. Preferential data bundles, co-branded offerings, integration into the broader MTN digital ecosystem.</div><div class="ucb">✓ Major differentiator vs other clubs</div></div>
+      <div class="uc"><div class="uch"><div class="uci">🌱</div><div class="uct">Youth &amp; Grassroots Rugby Platform</div></div><div class="uctxt">Data bundles for schools and academies, training content, coaching resources, incentives for participation and development. Engage the next generation.</div><div class="ucb">✓ Long-term fan pipeline · Grassroots ecosystem growth · Community impact</div></div>
+      <div class="uc"><div class="uch"><div class="uci">🛍️</div><div class="uct">Merchandise &amp; Commerce Integration</div></div><div class="uctxt">Exclusive merchandise offers via SIM, limited drops and early access, seamless mobile payments. Drive direct-to-fan commerce.</div><div class="ucb">✓ Increased merch sales · Higher conversion · Improved fan experience</div></div>
+      <div class="uc"><div class="uch"><div class="uci">💎</div><div class="uct">Premium Fan &amp; Membership Bundles</div></div><div class="uctxt">Connectivity bundled into VIP and season ticket offerings. Premium data packages, exclusive content, priority access to tickets and events.</div><div class="ucb">✓ Elevated fan experience · Increased membership value</div></div>
+      <div class="uc"><div class="uch"><div class="uci">🏉</div><div class="uct">Player &amp; Team Connectivity Platform</div></div><div class="uctxt">Secure communication channels for players and staff, performance analytics connectivity, travel eSIM for local and international tours.</div><div class="ucb">✓ Operational efficiency · Enhanced performance support</div></div>
+      <div class="uc"><div class="uch"><div class="uci">🤝</div><div class="uct">Sponsor &amp; Partner Activation Platform</div></div><div class="uctxt">Turn MVNO into a sponsor monetisation engine. Sponsored data rewards, co-branded campaigns, targeted fan promotions for increased sponsor ROI.</div><div class="ucb">✓ Increased sponsor ROI · New revenue streams · Data-driven marketing</div></div>
+      <div class="uc"><div class="uch"><div class="uci">📊</div><div class="uct">Data &amp; Fan Intelligence Platform</div></div><div class="uctxt">MVNO becomes the data backbone of the Bulls fan ecosystem. Fan behaviour analytics, personalised offers and content, predictive engagement models.</div><div class="ucb">✓ Bulls evolve from rugby team to data-driven sport entertainment platform</div></div>
+    </div>
+    <h3 style="font-size:17px;color:var(--dark);margin-bottom:14px;">Example MVNO Packages</h3>
+    <table class="ptbl">
+      <tr><th>Package</th><th>Target Customer</th><th>Value</th></tr>
+      <tr><td>Blue Bulls Fans Connect</td><td>General Supporters</td><td>Content + Engagement</td></tr>
+      <tr><td>Blue Bulls Matchday Connect</td><td>Stadium Attendees</td><td>Live Experience</td></tr>
+      <tr><td>Blue Bulls Premium Connect</td><td>VIP / Members</td><td>Exclusive Benefits</td></tr>
+      <tr><td>Blue Bulls Youth Connect</td><td>Schools &amp; Academies</td><td>Development + Access</td></tr>
+      <tr><td>Blue Bulls Sponsor Connect</td><td>Brands</td><td>Activation Platform</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- EVP -->
+<section id="evp">
+  <div class="si">
+    <div class="stag">Employee Value Proposition</div>
+    <h2 class="stitle">Not just an MVNO. An Employee Engagement Platform with connectivity embedded.</h2>
+    <p class="ssub">Mobile data becomes a reward, a benefit, and a loyalty currency. Blue Bulls can deploy a unified employee super app that transforms workforce engagement.</p>
+    <div class="eintro">
+      <h3>Mobile data becomes: A reward · A benefit · A loyalty currency</h3>
+      <p>Powerful in South Africa where mobile data is a significant monthly expense.</p>
+    </div>
+    <div class="eg5">
+      <div class="ec"><div class="en">1</div><div class="etit">Reduce Cost of Living</div><div class="etxt">Value data, voice, family SIMs, device finance, eSIM benefits + cybersecurity protection built in.</div></div>
+      <div class="ec"><div class="en">2</div><div class="etit">Reward the Right Behaviour</div><div class="etxt">Earn data for performance, training, wellness, surveys, referrals. High value, low real cost.</div></div>
+      <div class="ec"><div class="en">3</div><div class="etit">Unified Super App</div><div class="etxt">HR self-service, payslips, comms, intranet, wellness, gamification, learning, identity.</div></div>
+      <div class="ec"><div class="en">4</div><div class="etit">Safer Workforce</div><div class="etxt">Bitdefender built-in: device protection, identity monitoring, phishing awareness, secure auth.</div></div>
+      <div class="ec"><div class="en">5</div><div class="etit">Workforce Intelligence</div><div class="etxt">POPIA-compliant behavioural insights, engagement heatmaps, campaign ROI, churn prediction.</div></div>
+    </div>
+    <div class="shg">
+      <div class="shc"><div class="shi">👥</div><div class="sht">For HR</div><ul class="shl"><li>Improved engagement + measurable participation</li><li>Lower turnover</li><li>Digital workforce enablement</li></ul></div>
+      <div class="shc"><div class="shi">💼</div><div class="sht">For CFO</div><ul class="shl"><li>Low CapEx model + predictable OpEx</li><li>Revenue share potential</li><li>Lower cost-to-serve via digital</li></ul></div>
+      <div class="shc"><div class="shi">🎯</div><div class="sht">For CEO</div><ul class="shl"><li>Defensive digital positioning</li><li>Data ownership + workforce loyalty moat</li><li>Platform expansion capability</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- CX -->
+<section id="cx">
+  <div class="si">
+    <div class="stag">Customer Experience</div>
+    <h2 class="stitle">CX as a primary differentiator</h2>
+    <p class="ssub">Today's consumer expects relevance and a ubiquitous frictionless experience across every channel. An MVNO's business design must be re-invented continuously to remain customer relevant.</p>
+    <div class="cxi">
+      <div class="cxc"><div class="cxci">👁️</div><div class="cxct">Single Customer View</div><div class="cxtx">Unified profile across all channels and interactions</div></div>
+      <div class="cxc"><div class="cxci">🔗</div><div class="cxct">Integrated Channels</div><div class="cxtx">Stage 3 &amp; 4 MVNO CX Maturity across all touchpoints</div></div>
+      <div class="cxc"><div class="cxci">🤖</div><div class="cxct">70%+ BOT &amp; Self-Service</div><div class="cxtx">Significant interaction support without agents</div></div>
+      <div class="cxc"><div class="cxci">🎯</div><div class="cxct">Hyper-Personalised</div><div class="cxtx">AI-driven campaigns tailored to individual behaviour</div></div>
+      <div class="cxc"><div class="cxci">⚡</div><div class="cxct">On-Demand CX</div><div class="cxtx">Always-on: WhatsApp, USSD, voice, app</div></div>
+    </div>
+    <div class="cxst">
+      <h3>Omni-Channel Stack</h3>
+      <div class="ctags">
+        <span class="ctag">Voice (Inbound &amp; Outbound)</span><span class="ctag">Email &amp; Web Forms</span><span class="ctag">WhatsApp</span><span class="ctag">Facebook Messenger</span><span class="ctag">Instagram</span><span class="ctag">Live Chat</span><span class="ctag">Portals</span><span class="ctag">USSD</span><span class="ctag">SMS</span><span class="ctag">BOT</span><span class="ctag">AI Agent</span><span class="ctag">CSAT</span><span class="ctag">Sentiment Analysis</span><span class="ctag">Auto QA</span><span class="ctag">Knowledge Management</span><span class="ctag">PowerBI</span>
+      </div>
+    </div>
+    <div class="cxig">
+      <div class="cxic"><div class="cxit">Physical Capacity</div><div class="cxix">1,000+ seats onsite/hybrid — JHB 500 · Cape Town 680</div></div>
+      <div class="cxic"><div class="cxit">Xanite CVM Engine</div><div class="cxix">Dynamic segmentation, WhatsApp/SFMC/SMS, AI Copilot on roadmap. No dev team needed.</div></div>
+      <div class="cxic"><div class="cxit">Integrations</div><div class="cxix">Salesforce · SAP · ServiceNow · Zendesk · Facebook · WhatsApp and more</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODELS -->
+<section id="models">
+  <div class="si">
+    <div class="stag">Engagement Models &amp; Pricing</div>
+    <h2 class="stitle">Three paths to launch Blue Bulls Mobile</h2>
+    <p class="ssub">Choose the model that fits Blue Bulls' timeline, investment appetite, and brand requirements.</p>
+    <div class="mnote">Charged at whichever is higher — monthly minimum or per-subscriber cost.</div>
+    <div class="mcards">
+      <div class="mcard">
+        <div class="mname">Option 1 — Full MVNO</div>
+        <div class="mcost">R2.7M build cost</div>
+        <div class="mmeta">Brand new MVNO · 6 months to launch</div>
+        <div class="mfl">
+          <div class="mf">R400,000/month minimum</div>
+          <div class="mf">R12 per subscriber/month</div>
+          <div class="mf">Your own network name</div>
+          <div class="mf">Fully branded SIM card</div>
+          <div class="mf">Complete operational control</div>
+        </div>
+      </div>
+      <div class="mcard rec">
+        <div class="mrec">Recommended · Fastest Path</div>
+        <div class="mname">Option 2 — Digital Mobile Partnership</div>
+        <div class="mcost">R250K build cost</div>
+        <div class="mmeta">2 months to launch · fastest path to market</div>
+        <div class="mfl">
+          <div class="mf">R75,000/month minimum</div>
+          <div class="mf">R7.50 per subscriber/month</div>
+          <div class="mf">Digital Mobile network</div>
+          <div class="mf">Branded or Digital Mobile SIM</div>
+          <div class="mf">VAS pre-integrated from day one</div>
+        </div>
+      </div>
+      <div class="mcard">
+        <div class="mname">Option 3 — Technology Only</div>
+        <div class="mcost">TBD</div>
+        <div class="mmeta">Solution dependent · Brand new MVNO · 6 months</div>
+        <div class="mfl">
+          <div class="mf">R200–400K/month minimum</div>
+          <div class="mf">R4.50–R12 per subscriber/month</div>
+          <div class="mf">Solution dependent branding</div>
+          <div class="mf">Modular — optional OSS/BSS/PCRF</div>
+          <div class="mf">Technology ownership</div>
+        </div>
+      </div>
+    </div>
+    <table class="stbl">
+      <tr><th>Service</th><th>Full MVNO</th><th>Digital Mobile</th><th>Technology Only</th></tr>
+      <tr><td>OSS / BSS / PCRF / OCS / IPaaS</td><td class="chk">✓ All included</td><td class="chk">✓ All included</td><td class="opt">Optional</td></tr>
+      <tr><td>HLR</td><td class="no">Not included</td><td class="no">Not included</td><td class="no">Not included</td></tr>
+      <tr><td>CVM (Xanite)</td><td class="opt">Optional add-on</td><td class="opt">Optional add-on</td><td class="opt">Optional add-on</td></tr>
+      <tr><td>Marketing as a Service</td><td class="opt">Optional add-on</td><td class="opt">Optional add-on</td><td class="opt">Optional add-on</td></tr>
+      <tr><td>Finance as a Service</td><td class="opt">Optional add-on</td><td class="opt">Optional add-on</td><td class="opt">Optional add-on</td></tr>
+      <tr><td>GM as a Service</td><td class="opt">Optional add-on</td><td class="opt">Optional add-on</td><td class="opt">Optional add-on</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- METHODOLOGY -->
+<section id="meth">
+  <div class="si">
+    <div class="stag">Project Methodology</div>
+    <h2 class="stitle">From viability to full commercial launch in 10 months</h2>
+    <p class="ssub">MVNE follows a structured engagement model with clear decision gates — combining Blue Bulls' own business intelligence with telecommunications models to deliver a bankable 60-month business plan.</p>
+    <div class="tlh">
+      <div class="tlhi"><div class="tlhd">M1–3</div><div class="tlhl">Commercial Viability</div><div class="tlhs">Phase</div></div>
+      <div class="tlhi gate"><div class="tlhd">🚦</div><div class="tlhl">GATE</div><div class="tlhs">Board Approval</div></div>
+      <div class="tlhi"><div class="tlhd">M4</div><div class="tlhl">Implementation</div><div class="tlhs">Scoping</div></div>
+      <div class="tlhi"><div class="tlhd">M5–7</div><div class="tlhl">Build, Integrate</div><div class="tlhs">&amp; Test</div></div>
+      <div class="tlhi gate"><div class="tlhd">🚦</div><div class="tlhl">GATE</div><div class="tlhs">EXCO Approval</div></div>
+      <div class="tlhi"><div class="tlhd">M8</div><div class="tlhl">Soft Launch</div><div class="tlhs"></div></div>
+      <div class="tlhi gate"><div class="tlhd">🚦</div><div class="tlhl">GATE</div><div class="tlhs">Board Approval</div></div>
+      <div class="tlhi last"><div class="tlhd">⭐</div><div class="tlhl">M10</div><div class="tlhs">Full Commercial Launch</div></div>
+    </div>
+    <h3 style="font-size:17px;color:var(--dark);margin-bottom:14px;">Project Deliverables</h3>
+    <div class="delg">
+      <div class="delc"><div class="delco">MVP</div><div class="deln">Minimum Viable Launch Proposition</div><div class="delt">Packages, deals and specific products forming the launch proposition</div></div>
+      <div class="delc"><div class="delco">OM</div><div class="deln">Operating Model</div><div class="delt">High-level Technical Architecture &amp; relational diagram between parties</div></div>
+      <div class="delc"><div class="delco">GTMP</div><div class="deln">Go-to-Market Plan</div><div class="delt">Sales, Distribution, Customer Care and Subscriber Lifecycle Management</div></div>
+      <div class="delc"><div class="delco">ICX</div><div class="deln">Integrated Customer Experience</div><div class="delt">Customer Journeys and high-level business processes</div></div>
+      <div class="delc"><div class="delco">BM</div><div class="deln">60-Month Business Plan</div><div class="delt">Granular commercial viability analysis with full sensitivity analysis</div></div>
+    </div>
+    <h3 style="font-size:17px;color:var(--dark);margin-bottom:18px;">Operating Model</h3>
+    <div class="opg">
+      <div class="opc"><div class="opp">MVNO</div><div class="opn">Blue Bulls — Brand &amp; GTM</div><ul class="opl"><li>Loyalty programme management</li><li>Marketing &amp; promotions</li><li>Sales &amp; distribution</li><li>Credit relationship</li><li>Vetting &amp; collections</li></ul></div>
+      <div class="opc"><div class="opp">MVNE</div><div class="opn">DSG — Operations</div><ul class="opl"><li>Technical &amp; network operations</li><li>Subscriber management</li><li>Logistics &amp; procurement</li><li>Inbound customer care</li><li>Billing &amp; invoicing</li></ul></div>
+      <div class="opc"><div class="opp">Host Network</div><div class="opn">MTN — Infrastructure</div><ul class="opl"><li>Network infrastructure</li><li>Wholesale billing</li><li>SIM card procurement</li><li>Voucher distribution</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div id="cta">
+  <h2>Ready to build Blue Bulls Mobile?</h2>
+  <p>Let's start the commercial viability phase. The Blue Bulls brand is already built. The MVNO layer turns it into a fan monetisation and engagement engine that extends reach, drives loyalty, and creates recurring revenue tied to the Bulls ecosystem.</p>
+  <a class="btn1" href="mailto:support@dsg.co.za">Contact MVNE →</a>
+  <p style="margin-top:18px;font-size:12px;color:rgba(255,255,255,0.35);">A DSG / Broadbrand initiative in partnership with MTN. Workshop — 21 April 2026, Pretoria. #DoingSomethingGreat</p>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="fg">
+    <div class="fbrand">
+      <img id="flogo" style="width:46px;margin-bottom:11px;filter:brightness(1.2);" alt="Blue Bulls">
+      <h3>Blue Bulls Mobile</h3>
+      <p>A DSG / Broadbrand initiative in partnership with MTN.<br>Workshop — 21 April 2026, Pretoria.</p>
+      <p style="color:#5BA3D9;font-weight:700;">#DoingSomethingGreat</p>
+    </div>
+    <div class="fcol">
+      <h4>Sections</h4>
+      <ul>
+        <li><a href="#why">Why MVNOs</a></li>
+        <li><a href="#cvp">CVP</a></li>
+        <li><a href="#vas">VAS</a></li>
+        <li><a href="#usecases">Blue Bulls Use Cases</a></li>
+        <li><a href="#evp">EVP</a></li>
+        <li><a href="#models">Engagement Models</a></li>
+        <li><a href="#meth">Methodology</a></li>
+      </ul>
+    </div>
+    <div class="fcol">
+      <h4>Partners</h4>
+      <ul>
+        <li><a href="https://www.digitalresilience.co.za" target="_blank">Bitdefender / Digital Resilience</a></li>
+        <li><a href="https://www.einsurer.co.za" target="_blank">eInsurer</a></li>
+        <li><a href="https://www.sentiance.com" target="_blank">Sentiance</a></li>
+        <li><a href="https://www.digitalmobile.co.za" target="_blank">Digital Mobile</a></li>
+        <li><a href="mailto:Vincent@vincentmaher.com">Xanite CVM</a></li>
+        <li><a href="https://www.upay.co.za" target="_blank">UPay</a></li>
+      </ul>
+    </div>
+    <div class="fcol">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="mailto:support@dsg.co.za">support@dsg.co.za</a></li>
+        <li><a href="tel:+27117597000">+2711 759 7000</a></li>
+        <li><a href="https://dsg.co.za" target="_blank">dsg.co.za</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="fbot">
+    <span>© 2026 DSG Digital Solutions Group. Confidential — All rights reserved. Blue Bulls MVNO Workshop · 21 April 2026</span>
+    <span class="fhash">#DoingSomethingGreat</span>
+  </div>
+</footer>
+
+<script>
+// Inject logo everywhere
+(function() {
+  var LOGO_PLACEHOLDER = 'data:image/jpeg;base64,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';
+  var imgs = ['llogo','nlogo','hlogo','flogo'];
+  imgs.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.src = LOGO_PLACEHOLDER;
+  });
+})();
+
+function checkLock() {
+  var u = document.getElementById('lu').value.trim();
+  var p = document.getElementById('lp').value.trim();
+  if (u === 'bluebulls' && p === 'BlueBulls2026!') {
+    document.getElementById('lock').style.display = 'none';
+    var nav = document.getElementById('nav');
+    nav.style.display = 'flex';
+    document.getElementById('spacer').style.display = 'block';
+    document.getElementById('hero').style.display = 'block';
+    document.getElementById('about').style.display = 'block';
+    document.getElementById('cta').style.display = 'block';
+    document.querySelector('footer').style.display = 'block';
+    document.querySelectorAll('section').forEach(function(s) {
+      s.style.display = 'block';
+    });
+  } else {
+    document.getElementById('lerr').style.display = 'block';
+    document.getElementById('lp').value = '';
+    document.getElementById('lp').focus();
+  }
+}
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') checkLock();
+});
+</script>
+</body>
+</html>
